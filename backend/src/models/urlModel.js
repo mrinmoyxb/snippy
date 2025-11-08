@@ -13,7 +13,7 @@ const URLSchema = new mongoose.Schema({
     visitHistory:[{timestamp:{
         type: Date
     }}]
-}, {timestamp: true});
+}, {timestamps: true});
 
 const URLModel = mongoose.model("urls", URLSchema);
 

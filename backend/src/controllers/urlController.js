@@ -7,14 +7,14 @@ async function handleGenerateNewShortUrl(req, res){
     try{
         //* Check1: input is valid or NULL request
         if(!req.body || !req.body.url){
-            return res.status(400).json({error:"invalid response"});
+            return res.status(400).json({error:"invalid request"});
         }
 
-        const reqURL = req.body;
+        let reqURL = req.body.url.trim();
 
-        //* Check2: auto add protocol 
-        if(/^https?:\/\//i.test(reqURL.url)){
-            reqURL = "https://" + reqURL.url;
+        //* Check2: check valid URL and auto add protocol 
+        if(!/^https?:\/\//i.test(reqURL)){
+            reqURL = "https://" + reqURL;
         }
         
         //* Check3: is input a valid URL
@@ -44,6 +44,26 @@ async function handleGenerateNewShortUrl(req, res){
     }
 }
 
+async function handleRedirectShortURL(req, res){
+    try{
+        const shortURL = req.params.shortURL;
+        const result = await URLModel.findOneAndUpdate({shortURL},
+            {
+            $push: {
+                visitHistory: {
+                    timestamp: Date.now()
+                }
+            }
+        })
+        res.status(200).redirect(result.originalURL);
+    }catch(error){
+        console.log("Not available: ", error);
+        return res.status(500).json({error:"short url doesn't exist"});
+    }
+}
+
+
 module.exports = {
-    handleGenerateNewShortUrl
+    handleGenerateNewShortUrl,
+    handleRedirectShortURL
 }
