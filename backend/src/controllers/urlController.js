@@ -140,9 +140,58 @@ async function handleCustomShortURL(req, res){
     }
 }
 
+async function handleExpirationURL(req, res){
+    try{
+
+        //* Check1: input is valid or null
+        if(!req.body || !req.body.shorturl || !req.body.expiry){
+            return res.status(400).json({error:"invalid request"});
+        }
+
+        //* Check2: is shorturl present
+        try{
+            var record = await URLModel.findOne({shortURL: req.body.shorturl});
+            if(!record){
+                return res.status(404).json({error:"short url not found"});
+            }
+        }catch(error){
+            console.log("error fetching shorturl: ", error);
+            return res.status(500).json({error:"internal server error"});
+        }
+
+        //* Check3: convert expiry date
+        let expiryDate = req.body.expiry;
+        let expiresAt = null;
+        if(expiryDate!=="never"){
+            const durations = {
+                "1min": 60000,
+                "1hr": 3600000,
+                "12hr": 12 * 3600000,
+                "24hr": 24 * 3600000,
+                "7days": 7 * 24 * 3600000,
+            };
+            expiresAt = new Date(Date.now() + (durations[expiryDate] || 0));
+        }
+
+        try{
+            record.expiresAt = expiresAt;
+            await record.save();
+            return res.status(200).json({msg:"success"});
+        }catch(error){
+            console.log("Can't update expiry date: ", error);
+            res.status(500).json({error:"database error"});
+        }
+
+    }catch(error){
+        console.log("Error creating expiration: ", error);
+        res.status(500).json({error:"internal server error"});
+    }
+}
+
 module.exports = {
     handleGenerateNewShortUrl,
     handleRedirectShortURL,
     handleTotalClicks,
-    handleCustomShortURL
+    handleCustomShortURL,
+    handleExpirationURL
 }

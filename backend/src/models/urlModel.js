@@ -13,9 +13,17 @@ const URLSchema = new mongoose.Schema({
     },
     visitHistory:[{timestamp:{
         type: Date
-    }}]
+    }}],
+    expiresAt: {
+        type: Date,
+        default: null
+    }
 }, {timestamps: true});
 
+URLSchema.index(
+    { expiresAt: 1 }, 
+    { expireAfterSeconds: 0 }
+);
 const URLModel = mongoose.model("urls", URLSchema);
 
 module.exports = {
