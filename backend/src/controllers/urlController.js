@@ -10,9 +10,8 @@ async function handleGenerateNewShortUrl(req, res){
             return res.status(400).json({error:"invalid request"});
         }
 
-        let reqURL = req.body.url.trim();
-
         //* Check2: check valid URL and auto add protocol 
+        let reqURL = req.body.url.trim();
         if(!/^https?:\/\//i.test(reqURL)){
             reqURL = "https://" + reqURL;
         }
@@ -58,7 +57,7 @@ async function handleRedirectShortURL(req, res){
         res.status(200).redirect(result.originalURL);
     }catch(error){
         console.log("Not available: ", error);
-        return res.status(500).json({error:"short url doesn't exist"});
+        return res.status(500).json({error:"internal server error"});
     }
 }
 
@@ -80,14 +79,70 @@ async function handleTotalClicks(req, res){
         res.status(200).json({totalClicks:totalClicks[0].totalClicks})
     }catch(error){
         console.log("Can't calculate total clicks: ", error);
-        res.status(500).json({error:"can't generate total clicks"});
+        res.status(500).json({error:"internal server error"});
     }
     
 }
 
+async function handleCustomShortURL(req, res){
+    try{
+
+        //* Check1: input request is valid or not
+        console.log("check1")
+        if(!req.body || !req.body.url || !req.body.customurl){
+            return res.status(400).json({error:"invalid request"});
+        }
+
+        //* Check2: Check valid url and add protocol
+        console.log("check2")
+        let originalURL = req.body.url.trim();
+        let customURL = req.body.customurl.trim();
+        if(!/^https?:\/\//i.test(originalURL)){
+            originalURL = "https://"+originalURL;
+        }
+
+        //* Check3: is input a valid url
+        console.log("check3")
+        try{
+            new URL(originalURL);
+        }catch(error){
+            return res.status(400).json({error:"invalid url"});
+        }
+
+        //* Check4: is custom url already present in db
+        console.log("check4: ", customURL)
+        try{
+            const checkCustomURL = await URLModel.exists({shortURL: customURL});
+            if(checkCustomURL){
+                return res.status(400).json({error:"custom url already taken"});
+            }
+        }catch(error){
+            console.log("Can't verify the custom url: ", error);
+            return res.status(500).json({error: "can't verify the custom url"});
+        }
+
+        //* Check4: adding custom url to the db
+        console.log("check5")
+        try{
+            await URLModel.create({
+                shortURL: customURL,
+                originalURL: originalURL,
+                visitHistory: []
+            })
+            const shortURL = `${req.protocol}://${req.get("host")}/${customURL}`;
+            return res.status(201).json({shortURL:shortURL})
+        }catch(error){
+            return res.status(400).json({error:"database error"});
+        }
+    }catch(error){
+        console.log("Error creating custom URL: ", error);
+        res.status(500).json({error:"internal server error"});
+    }
+}
 
 module.exports = {
     handleGenerateNewShortUrl,
     handleRedirectShortURL,
-    handleTotalClicks
+    handleTotalClicks,
+    handleCustomShortURL
 }
