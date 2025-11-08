@@ -46,7 +46,7 @@ async function handleGenerateNewShortUrl(req, res){
 
 async function handleRedirectShortURL(req, res){
     try{
-        const shortURL = req.params.shortURL;
+        const shortURL = req.params.shorturl;
         const result = await URLModel.findOneAndUpdate({shortURL},
             {
             $push: {
@@ -62,8 +62,32 @@ async function handleRedirectShortURL(req, res){
     }
 }
 
+async function handleTotalClicks(req, res){
+    try{
+        const shortURL = req.params.shorturl;
+        const pipeline = [
+            {
+                $match: {shortURL: `${shortURL}`}
+            },
+            {
+                $project: {
+                    totalClicks: {$size: "$visitHistory"},
+                    _id: 0
+                }
+            }
+        ];
+        const totalClicks = await URLModel.aggregate(pipeline);
+        res.status(200).json({totalClicks:totalClicks[0].totalClicks})
+    }catch(error){
+        console.log("Can't calculate total clicks: ", error);
+        res.status(500).json({error:"can't generate total clicks"});
+    }
+    
+}
+
 
 module.exports = {
     handleGenerateNewShortUrl,
-    handleRedirectShortURL
+    handleRedirectShortURL,
+    handleTotalClicks
 }

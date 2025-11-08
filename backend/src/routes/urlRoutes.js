@@ -1,9 +1,10 @@
 const express = require("express");
 const router = express.Router();
-const {handleGenerateNewShortUrl, handleRedirectShortURL} = require("../controllers/urlController");
+const {handleGenerateNewShortUrl, handleRedirectShortURL, handleTotalClicks} = require("../controllers/urlController");
 
 router.post("/", handleGenerateNewShortUrl);
-router.get("/:shortURL", handleRedirectShortURL);
+router.get("/:shorturl", handleRedirectShortURL);
+router.get("/totalclicks/:shorturl", handleTotalClicks);
 
 module.exports = {
     URLRouter: router
