@@ -2,10 +2,12 @@ const {URLModel} = require("../models/urlModel");
 
 async function handleOverallMetrics(req, res){
     try{
-        console.log("hello");
+
+        //* total short URLs
         var totalURLs = await URLModel.estimatedDocumentCount();
         
-        const pipeline = [
+        //* total clicks
+        const pipeline1 = [
             {
                 $project: {
                     visitCount: {$size: "$visitHistory"}
@@ -18,7 +20,32 @@ async function handleOverallMetrics(req, res){
                 }
             }
         ]
-        var totalClicks = await URLModel.aggregate(pipeline);
+        var totalClicks = await URLModel.aggregate(pipeline1);
+
+        //* average clicks
+
+        //* popular URL
+        const pipeline2 = [
+            {$addFields: 
+                {arrayLength: 
+                    {$size: "$visitHistory"}
+                }
+            },
+            {
+                $sort: {
+                    arrayLength: -1
+                }
+            },
+            {
+                $limit: 1
+            },
+            {
+                $project: {
+                    arrayLength: 1,
+                    _id: 0
+                }
+            }
+        ]
 
         return res.status(200)
         .json({
