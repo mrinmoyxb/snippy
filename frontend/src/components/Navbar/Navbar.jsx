@@ -6,8 +6,7 @@ export default function NavBar(){
             <div className="w-3/4 flex gap-10 ml-5 mt-6 justify-start items-center">
                 <p className="font-bold text-white">Snippy</p>
                 <p>Home</p>
-                <p>About</p>
-                <p>Contact</p>
+                <p>Features</p>
                 <p>Github</p>
             </div>
 

@@ -15,7 +15,7 @@ export default function HomePage(){
             
             <div className="flex flex-col justify-center items-center h-full w-full">
 
-                <div className="h-2/5 w-full flex justify-center items-center">
+                <div className="w-full flex justify-center items-center">
 
                     <div className="h-full w-1/6 flex flex-col items-center justify-center">
                         <div className="absolute left-1/9 rotate-40"><img src={hashtag} alt="pic" className="h-15"/></div>
@@ -44,8 +44,8 @@ export default function HomePage(){
                     </p>
                 </div>
 
-                <div className="h-1/8 w-full flex justify-center items-center gap-5">
-                    <input type="text" placeholder="Enter your URL" className="mt-10 mb-10 bg-white px-5 w-2xl h-90px"></input>
+                <div className="h-1/8 w-full flex justify-center items-center gap-5 mt-10">
+                    <input type="text" placeholder="Enter your URL" className="mt-10 mb-10 bg-white px-5 w-2xl h-15 rounded-4xl"></input>
                     <button>generate URL</button>
                 </div>
 

@@ -5,3 +5,8 @@
     --color-snippy-secondary: #7C76EC;
     --color-snippy-white: #f1f1f1dc;
 }
+
+html, body {
+  overscroll-behavior: none;
+  background-color: var(--color-snippy-primary);
+}
