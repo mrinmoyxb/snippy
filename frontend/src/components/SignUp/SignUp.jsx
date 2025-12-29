@@ -35,14 +35,14 @@ export default function SignUp(){
 
 
                     <div className="h-1/5 w-full flex justify-start items-center p-10 gap-5">
-                        <SignUpButton url={google} name="Google"/>
-                        <SignUpButton url={github} name="Github"/>
+                        <SignUpButton url={google} name="Sign Up with Google"/>
+                        <SignUpButton url={github} name="Sign Up with Github"/>
                     </div>
 
                 </div>
 
                 <div className="h-full w-full flex justify-center items-center rounded-tr-4xl rounded-br-4xl overflow-hidden bg-red-700">
-                    <img className="h-full w-full object-cover" src="https://i.pinimg.com/736x/67/05/fd/6705fd33958534c64fa1e95ddd058679.jpg" alt="img" />
+                    <img className="h-full w-full object-cover" src="https://i.pinimg.com/736x/bb/e3/d1/bbe3d1311e239cbbe3ffaff5cb0433ee.jpg" alt="img" />
                 </div>
             </div>
         </div>
