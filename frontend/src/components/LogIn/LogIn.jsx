@@ -1,8 +1,6 @@
 import google from "../../assets/google-logo.svg"
 import github from "../../assets/github-logo.svg"
 import SignUpButton from "../SignUp/SignUpButton"
-import show_pass from "../../assets/show-pass.png"
-import hide_pass from "../../assets/hide-pass.png"
 
 export default function LogIn(){
     return(
@@ -24,7 +22,11 @@ export default function LogIn(){
                     <div className="h-3/5 w-full flex flex-col justify-center items-center p-10">
                         <form className="flex flex-col justify-center items-center gap-3 h-full w-full">
                             <input type="email" placeholder="Email" name="email" className="border border-gray-400 w-full p-2 h-11 rounded-lg" required/>
-                            <input type="password" placeholder="Password" name="password" className="border border-gray-400 w-full p-2 h-11 rounded-lg" required/>
+                            <div className="relative w-full">
+                                <input type="password" placeholder="Password" name="password" className="border border-gray-400 w-full p-2 h-11 rounded-lg pr-10" required/>
+                                <i className="ri-eye-fill absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"></i>
+                                <i className="ri-eye-off absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"></i>
+                            </div>
                             <div className="text-xs font-bold text-blue-600 w-full flex justify-end"><p>Forgot Password?</p></div>
                             <button type="submit" className="w-full bg-blue-600 h-11 rounded-lg font-semibold text-white mt-5">Log In</button>
                             <div className="w-full flex justify-center items-center">
