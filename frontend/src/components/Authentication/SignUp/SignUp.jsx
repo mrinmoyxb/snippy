@@ -1,11 +1,15 @@
 import SignUpButton from "./SignUpButton"
-import google from "../../assets/google-logo.svg"
-import github from "../../assets/github-logo.svg"
+import google from "../../../assets/google-logo.svg"
+import github from "../../../assets/github-logo.svg"
+import { useState } from "react"
 
 export default function SignUp(){
+
+    const[showPassword, setPassword] = useState(false);
+
     return(
         <div className="h-screen w-screen bg-white flex justify-center items-center">
-            <div className="h-[80%] w-[65%] grid grid-cols-2 grid-rows-1">
+            <div className="h-[80%] w-[65%] grid grid-cols-2 grid-rows-1 border-none outline-0 rounded-4xl">
 
                 <div className="bg-white flex flex-col justify-start items-center border rounded-tl-4xl rounded-bl-4xl overflow-hidden border-gray-300 border-r-0">
                     <div className="h-1/5 w-full flex flex-col justify-start items-start text-3xl p-10">
@@ -19,7 +23,10 @@ export default function SignUp(){
                         <form className="flex flex-col justify-center items-center gap-3 h-full w-full">
                             <input type="text" placeholder="Name" name="name" className="border border-gray-400 w-full p-2 h-11 rounded-lg" required/>
                             <input type="email" placeholder="Email" name="email" className="border border-gray-400 w-full p-2 h-11 rounded-lg" required/>
-                            <input type="password" placeholder="Password" name="password" className="border border-gray-400 w-full p-2 h-11 rounded-lg" required/>
+                            <div className="w-full relative">
+                                <input type={showPassword ? "text" : "password"} placeholder="Password" name="password" className="border border-gray-400 w-full p-2 h-11 rounded-lg pr-10" required/>
+                                <i className={`absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-black ${showPassword ? "ri-eye-off-fill" : "ri-eye-fill"}`} onClick={()=>setPassword(prev=>!prev)}/>
+                            </div>
                             <button type="submit" className="w-full bg-blue-600 h-11 rounded-lg font-semibold text-white mt-5">Sign Up</button>
                             <div className="w-full flex justify-center items-center">
                                 <p className="text-xs">Already have an account? <span className="font-bold">Log In</span></p>

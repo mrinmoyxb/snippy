@@ -1,11 +1,15 @@
-import google from "../../assets/google-logo.svg"
-import github from "../../assets/github-logo.svg"
+import google from "../../../assets/google-logo.svg"
+import github from "../../../assets/github-logo.svg"
 import SignUpButton from "../SignUp/SignUpButton"
+import { useState } from "react"
 
 export default function LogIn(){
+
+    const [showPassword, setPassword] = useState(false);
+
     return(
         <div className="h-screen w-screen bg-white flex justify-center items-center">
-            <div className="h-[80%] w-[65%] grid grid-cols-2 grid-rows-1">
+            <div className="h-[80%] w-[65%] grid grid-cols-2 grid-rows-1 border-none outline-0 rounded-4xl">
 
                 <div className="h-full w-full flex justify-center items-center rounded-tl-4xl rounded-bl-4xl overflow-hidden bg-red-700">
                     <img className="h-full w-full object-cover" src="https://i.pinimg.com/736x/b3/9c/6e/b39c6e4312a5e07c78a99b16f1d9d7ef.jpg" alt="img" />
@@ -23,9 +27,8 @@ export default function LogIn(){
                         <form className="flex flex-col justify-center items-center gap-3 h-full w-full">
                             <input type="email" placeholder="Email" name="email" className="border border-gray-400 w-full p-2 h-11 rounded-lg" required/>
                             <div className="relative w-full">
-                                <input type="password" placeholder="Password" name="password" className="border border-gray-400 w-full p-2 h-11 rounded-lg pr-10" required/>
-                                <i className="ri-eye-fill absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"></i>
-                                <i className="ri-eye-off absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500"></i>
+                                <input type={showPassword ? "text" : "password"} placeholder="Password" name="password" className="border border-gray-400 w-full p-2 h-11 rounded-lg pr-10" required/>
+                                <i className={`absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-black ${showPassword ? "ri-eye-off-fill" : "ri-eye-fill"}`} onClick={()=>setPassword(prev=>!prev)}></i>
                             </div>
                             <div className="text-xs font-bold text-blue-600 w-full flex justify-end"><p>Forgot Password?</p></div>
                             <button type="submit" className="w-full bg-blue-600 h-11 rounded-lg font-semibold text-white mt-5">Log In</button>

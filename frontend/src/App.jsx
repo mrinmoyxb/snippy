@@ -1,16 +1,18 @@
 import HomePage from "./components/Home/HomePage"
 import Features from "./components/Features/Features"
-import SignUp from "./components/SignUp/SignUp"
-import LogIn from "./components/LogIn/LogIn"
+import SignUp from "./components/Authentication/SignUp/SignUp"
+import LogIn from "./components/Authentication/LogIn/LogIn"
+import ForgotPassword from "./components/Authentication/ForgotPassword/ForgotPassword"
 
 function App() {
 
   return (
     <div className="bg-[linear-gradient(to_bottom,#1F13FF_0%,#7C76EC_62%,#D9D9D9_98%)]">
-      {/* <HomePage/>
+      <HomePage/>
       <Features/>
-      <SignUp/> */}
+      <SignUp/>
       <LogIn/>
+      <ForgotPassword/>
     </div>
   )
 }
