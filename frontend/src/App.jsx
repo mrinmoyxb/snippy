@@ -3,6 +3,7 @@ import Features from "./components/Features/Features"
 import SignUp from "./components/Authentication/SignUp/SignUp"
 import LogIn from "./components/Authentication/LogIn/LogIn"
 import ForgotPassword from "./components/Authentication/ForgotPassword/ForgotPassword"
+import VerificationCode from "./components/Authentication/ForgotPassword/VerificationCode"
 
 function App() {
 
@@ -13,6 +14,7 @@ function App() {
       <SignUp/>
       <LogIn/>
       <ForgotPassword/>
+      <VerificationCode mailId = "mrinmoyborah26100@gmail.com"/>
     </div>
   )
 }
