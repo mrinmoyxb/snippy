@@ -4,6 +4,7 @@ import SignUp from "./components/Authentication/SignUp/SignUp"
 import LogIn from "./components/Authentication/LogIn/LogIn"
 import ForgotPassword from "./components/Authentication/ForgotPassword/ForgotPassword"
 import VerificationCode from "./components/Authentication/ForgotPassword/VerificationCode"
+import SetNewPassword from "./components/Authentication/ForgotPassword/SetNewPassword"
 
 function App() {
 
@@ -15,6 +16,7 @@ function App() {
       <LogIn/>
       <ForgotPassword/>
       <VerificationCode mailId = "mrinmoyborah26100@gmail.com"/>
+      <SetNewPassword/>
     </div>
   )
 }

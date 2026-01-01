@@ -8,7 +8,7 @@ export default function ForgotPassword(){
                         <i class="ri-arrow-left-s-line"></i>
                         <p>Back</p>
                     </div>
-                    <p>Forgot Password ?</p>
+                    <p>Forgot Password</p>
                 </div>
 
                 <div className="w-full flex justify-center items-center text-gray-500 text-center mb-10 text-s">
@@ -16,7 +16,7 @@ export default function ForgotPassword(){
                 </div>
 
                 <div className="flex flex-col justify-center items-center w-full">
-                    <form action="" className="flex flex-col justify-center items-center w-[80%]">
+                    <form action="" className="flex flex-col justify-center items-center w-[80%] mt-10">
                         <input type="email" placeholder="Enter your email" name="email" className="p-2 h-11 w-full rounded-lg border border-gray-400" required/>
                         <button type="submit" className="w-full bg-blue-600 h-11 rounded-lg font-semibold text-white mt-5">Continue</button>
                     </form>
