@@ -1,13 +1,12 @@
 import NavBar from "../Navbar/Navbar"
 import hashtag from "../../assets/hashtag-g.png";
-import link from "../../assets/link.png";
 import location from "../../assets/location-r.png";
 import magnify from "../../assets/magnify.png";
 import bookmark from "../../assets/bookmark.png";
 import scissors from "../../assets/scissors.png";
 import calendar from "../../assets/calendar.png";
 import book from "../../assets/book.png";
-import pin from "../../assets/pin.png";
+import GenerateButton from "./GenerateButton";
 
 export default function HomePage(){
     return(
@@ -27,7 +26,7 @@ export default function HomePage(){
                     </div>
 
                     <div className="h-full w-4/6 flex justify-center items-center">
-                        <p className="text-white font-medium text-7xl text-center">
+                        <p className="text-white font-normal text-7xl text-center">
                             Shorten, Customize and Track Every Link With <span className="font-semibold">Snippy</span>. The Smarter Way to Share URLs
                         </p>
                     </div>
@@ -46,9 +45,9 @@ export default function HomePage(){
                     </p>
                 </div>
 
-                <div className="h-1/8 w-full flex justify-center items-center gap-5 mt-10">
+                <div className="h-1/8 w-full flex justify-center items-center gap-2 mt-10">
                     <input type="text" placeholder="Enter your URL" className="mt-10 mb-10 bg-white px-5 w-2xl h-15 rounded-4xl"></input>
-                    <button>generate URL</button>
+                    <GenerateButton/>
                 </div>
 
             </div>
