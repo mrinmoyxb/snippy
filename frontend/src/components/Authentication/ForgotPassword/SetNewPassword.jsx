@@ -12,7 +12,7 @@ export default function SetNewPassword(){
                     <div className="w-full flex text-xs text-black mb-10 cursor-pointer">
                         <i class="ri-arrow-left-s-line"></i>
                         <p>Back</p>
-                    </div>
+                    </div> 
                     <p>Set new password</p>
                 </div>
 

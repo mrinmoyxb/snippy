@@ -6,6 +6,8 @@ import magnify from "../../assets/magnify.png";
 import bookmark from "../../assets/bookmark.png";
 import scissors from "../../assets/scissors.png";
 import calendar from "../../assets/calendar.png";
+import book from "../../assets/book.png";
+import pin from "../../assets/pin.png";
 
 export default function HomePage(){
     return(
@@ -34,7 +36,7 @@ export default function HomePage(){
                         <div className="absolute right-1/9 -rotate-40"><img src={hashtag} alt="pic" className="h-15"/></div>
                         <div className="absolute rotate-20 right-1/9 top-1/4"><img src={calendar} alt="pic" className="h-20"/></div>
                         <div className="rotate-20 absolute top-1/3"><img src={bookmark} alt="pic" className="h-20"/></div>
-                        <div className="rotate-90 absolute top-1/2"><img src={link} alt="pic" className="h-20"/></div>
+                        <div className="rotate-30 absolute top-1/2"><img src={book} alt="pic" className="h-20"/></div>
                     </div>
                 </div>
 
