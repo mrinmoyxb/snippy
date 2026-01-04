@@ -7,6 +7,7 @@ import scissors from "../../assets/scissors.png";
 import calendar from "../../assets/calendar.png";
 import book from "../../assets/book.png";
 import GenerateButton from "./GenerateButton";
+import CustomButton from "../Navbar/CustomButton";
 
 export default function HomePage(){
     return(
@@ -46,10 +47,9 @@ export default function HomePage(){
                 </div>
 
                 <div className="h-1/8 w-full flex justify-center items-center gap-2 mt-10">
-                    <input type="text" placeholder="Enter your URL" className="mt-10 mb-10 bg-white px-5 w-2xl h-15 rounded-4xl"></input>
-                    <GenerateButton/>
+                    <CustomButton bgColor="bg-transparent" btnTitle="Log In" border="border"/>
+                    <CustomButton bgColor="bg-black" btnTitle="Sign Up" border="border-none"/>
                 </div>
-
             </div>
 
         </div>

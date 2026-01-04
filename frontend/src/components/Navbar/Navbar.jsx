@@ -1,18 +1,12 @@
-import SignUpButton from "./SignUpButton";
-
 export default function NavBar(){
     return (
-        <nav className="w-full text-(--color-snippy-white) flex flex-row justify-between items-center bg-transparent">
-            <div className="w-3/4 flex gap-10 ml-5 mt-6 justify-start items-center">
-                <p className="font-bold text-white">Snippy</p>
+        <nav className="relative w-full text-white bg-transparent py-6">
+            <p className="absolute left-10 top-6 font-bold">Snippy</p>
+
+            <div className="flex justify-center gap-10">
                 <p>Home</p>
                 <p>Features</p>
                 <p>Github</p>
-            </div>
-
-            <div className="w-1/4 flex gap-10 mr-5 mt-6 justify-end items-center">
-                <p>Login</p>
-                <SignUpButton/>
             </div>
         </nav>
     )
