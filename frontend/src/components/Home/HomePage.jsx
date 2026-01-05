@@ -6,7 +6,6 @@ import bookmark from "../../assets/bookmark.png";
 import scissors from "../../assets/scissors.png";
 import calendar from "../../assets/calendar.png";
 import book from "../../assets/book.png";
-import GenerateButton from "./GenerateButton";
 import CustomButton from "../Navbar/CustomButton";
 
 export default function HomePage(){

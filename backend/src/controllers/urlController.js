@@ -5,25 +5,23 @@ const {URL} = require("url");
 async function handleGenerateNewShortUrl(req, res){
 
     try{
-        //* Check1: input is valid or NULL request
         if(!req.body || !req.body.url){
             return res.status(400).json({error:"invalid request"});
         }
 
-        //* Check2: check valid URL and auto add protocol 
+        //* check valid URL and auto add protocol 
         let reqURL = req.body.url.trim();
         if(!/^https?:\/\//i.test(reqURL)){
             reqURL = "https://" + reqURL;
         }
         
-        //* Check3: is input a valid URL
+        //* is input a valid URL
         try{
             new URL(reqURL);
         }catch{
             return res.status(400).json({error:"invalid url"});
         }
 
-        //* Check4: generating short url 
         try{
             const shortID = shortid.generate();
             await URLModel.create({
