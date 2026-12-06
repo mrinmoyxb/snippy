@@ -1,2 +1,7 @@
 node_modules/
-.en
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

@@ -1,19 +1,37 @@
+import "dotenv/config";
 import fastify from "fastify";
 import { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+import { pool } from "./db/index.js";
+import { urlRoutes } from "./routes/routes.url.js";
 
-const app = fastify({logger: true}).withTypeProvider<TypeBoxTypeProvider>();
+const app = fastify({ logger: true }).withTypeProvider<TypeBoxTypeProvider>();
+
+app.get("/health", async () => ({ status: "ok" }));
+app.register(urlRoutes);
+
+const PORT = Number.parseInt(process.env.PORT ?? "9001", 10);
 
 const startServer = async () => {
-    try{
-        const PORT = 9001;
+    try {
         await app.listen({
             port: PORT,
             host: "0.0.0.0"
         })
         console.log(`snippy is running on PORT: ${PORT}`);
-    }catch(error){
+    } catch (error) {
         app.log.error(error);
         console.log(`failed to start the snippy: ${error}`);
         process.exit(1);
     }
 }
+
+const shutdown = async () => {
+    await app.close();
+    await pool.end();
+    process.exit(0);
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
+startServer();
