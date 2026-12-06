@@ -26,13 +26,14 @@ function Icon({ name, size = 18, stroke = 1.7 }) {
 
 function HalftoneArt() {
   return (
-    <div className="art-card" aria-label="Abstract cobalt halftone cloud illustration" role="img">
+    <div className="art-card" aria-label="Cobalt halftone cloud over a pixelated landscape" role="img">
       <div className="art-sky" />
       <div className="sun-disc" />
       <div className="cloud cloud-one" /><div className="cloud cloud-two" /><div className="cloud cloud-three" />
       <div className="cloud-shade shade-one" /><div className="cloud-shade shade-two" />
-      <div className="art-caption"><span>THE INTERNET, A LITTLE LIGHTER</span><span>ISSUE Nº 01&nbsp; · &nbsp;2026</span></div>
-      <div className="art-url"><span>↗</span> A good link goes a long way.</div>
+      <div className="art-caption"><span>SNIPPY POSTAL SERVICE</span><span>NO. 001&nbsp; · &nbsp;EST. NOW</span></div>
+      <div className="art-stamp"><span>GO</span><small>FARTHER</small></div>
+      <div className="art-url"><span>↗</span> Small things travel.</div>
     </div>
   );
 }
@@ -80,55 +81,47 @@ export default function Home() {
   const visibleLinks = links.filter((link) => `${link.slug} ${link.target}`.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <main className="app-shell">
-      <aside className="rail">
-        <a className="brand-mark" href="#top" aria-label="Snippy home"><span className="brand-symbol">s</span></a>
-        <div className="rail-rule" />
-        <button className="rail-button active" aria-label="Links"><Icon name="link" /></button>
-        <button className="rail-button" aria-label="Analytics"><Icon name="chart" /></button>
-        <button className="rail-button" aria-label="Domains"><Icon name="globe" /></button>
-        <div className="rail-bottom"><span className="avatar">M</span></div>
-      </aside>
+    <main className="dispatch-page" id="top">
+      <header className="dispatch-header">
+        <a className="dispatch-logo" href="#top" aria-label="Snippy Post home"><span className="logo-pixel">S</span><span>snippy<small>POSTAL SERVICE</small></span></a>
+        <div className="header-postmark"><span className="postmark-star">✳</span> INDEPENDENT LINK DELIVERY <span>·</span> EVERYWHERE, INSTANTLY</div>
+        <a className="archive-link" href="#links">THE OUTBOX <span>↘</span></a>
+      </header>
 
-      <section className="main-column" id="top">
-        <header className="topbar">
-          <a className="wordmark" href="#top">snippy<span>®</span></a>
-          <nav className="top-links" aria-label="Main navigation"><a className="current" href="#links">Your links</a><a href="#about">The little details</a></nav>
-          <button className="profile-button"><span className="avatar avatar-small">M</span><span>Mira’s space</span><span className="chevron">⌄</span></button>
-          <button className="mobile-menu" aria-label="Open menu"><Icon name="menu" /></button>
-        </header>
+      <section className="dispatch-hero">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="live-dot" /> THE INTERNET POST OFFICE&nbsp; / &nbsp;OPEN</div>
+          <h1>Small things.<br /><em>Sent far.</em></h1>
+          <p className="intro-text">A long URL is a lot to carry. Give it a shorter address, then send it wherever good things go.</p>
+          <div className="hero-coordinate"><span>✳</span> YOUR FRIENDLY NEIGHBORHOOD URL SHORTENER <span className="hero-coordinate-rule" /></div>
+        </div>
+        <HalftoneArt />
+        <div className="hero-index">01 <span>—</span> A BETTER WAY TO SEND A LINK</div>
+      </section>
 
-        <section className="intro-row">
-          <div className="intro-copy">
-            <div className="eyebrow"><span className="live-dot" /> YOUR LITTLE CORNER OF THE INTERNET</div>
-            <h1>Good links.<br /><em>Better stories.</em></h1>
-            <p className="intro-text">A home for the things you find worth sharing. Make them shorter, make them yours, send them out into the world.</p>
-            <div className="intro-note"><span className="note-line" /><span>3 links out in the world <b>·</b> looking good</span></div>
-          </div>
-          <HalftoneArt />
-        </section>
-
-        <section className="shorten-panel" aria-labelledby="shorten-heading">
-          <div className="panel-heading"><div><div className="eyebrow muted">START WITH A LINK</div><h2 id="shorten-heading">Let’s make it <em>little.</em></h2></div><span className="sparkle"><Icon name="spark" size={23} /></span></div>
+      <section className="compose-area" aria-labelledby="shorten-heading">
+        <div className="compose-label"><span className="section-index">01 / PREPARE</span><span className="perforation" /><span className="label-copy">YOUR NEXT<br />LITTLE DISPATCH</span><span className="label-arrow">↘</span></div>
+        <div className="shorten-panel">
+          <div className="panel-heading"><div><div className="eyebrow muted">FIRST, THE LONG VERSION</div><h2 id="shorten-heading">Where are we <em>going?</em></h2></div><span className="sparkle"><Icon name="spark" size={23} /></span></div>
           <form onSubmit={shorten}>
             <label className="sr-only" htmlFor="long-url">Paste your long URL</label>
-            <div className="url-input-wrap"><Icon name="link" size={19} /><input id="long-url" type="url" inputMode="url" autoComplete="url" maxLength={2048} placeholder="Paste a long link here…" value={url} onChange={(e) => setUrl(e.target.value)} required /><span className="input-hint">HTTPS only</span></div>
-            <div className="form-bottom"><label className="alias-label" htmlFor="custom-alias"><span>snippy.link /</span><input id="custom-alias" type="text" autoComplete="off" maxLength={48} pattern="[A-Za-z0-9-]*" placeholder="your-own-little-name" value={alias} onChange={(e) => setAlias(e.target.value)} /><span className="optional">OPTIONAL</span></label><button className="shorten-button" type="submit">Make it snippy <Icon name="arrow" size={16} /></button></div>
+            <div className="url-input-wrap"><Icon name="link" size={19} /><input id="long-url" type="url" inputMode="url" autoComplete="url" maxLength={2048} placeholder="Paste a long link here…" value={url} onChange={(e) => setUrl(e.target.value)} required /><span className="input-hint">HTTP / HTTPS</span></div>
+            <div className="form-bottom"><label className="alias-label" htmlFor="custom-alias"><span>snippy.link /</span><input id="custom-alias" type="text" autoComplete="off" maxLength={48} pattern="[A-Za-z0-9-]*" placeholder="give-it-a-name" value={alias} onChange={(e) => setAlias(e.target.value)} /><span className="optional">OPTIONAL</span></label><button className="shorten-button" type="submit">Send it along <Icon name="arrow" size={16} /></button></div>
           </form>
-          <div className="form-foot"><span>✳ &nbsp;Your links stay yours. Always.</span><span>By shortening, you agree to use links kindly.</span></div>
+          <div className="form-foot"><span>✳ &nbsp;No account needed to try the press.</span><span>Your links stay yours.</span></div>
           {notice && <p className="notice" role="status">{notice}</p>}
-        </section>
-
-        <section className="links-section" id="links">
-          <div className="links-heading"><div><div className="eyebrow muted">OUT IN THE WORLD</div><h2>Your links <span className="count-pill">{links.length.toString().padStart(2, "0")}</span></h2></div><div className="list-tools"><label className="search-box"><Icon name="search" size={16} /><input type="search" placeholder="Find a link…" aria-label="Search links" value={query} onChange={(e) => setQuery(e.target.value)} /></label><button className="add-button" onClick={() => document.getElementById("long-url")?.focus()} aria-label="Add a link"><Icon name="plus" size={18} /></button></div></div>
-          <div className="links-table"><div className="table-labels"><span>LINK / DESTINATION</span><span>CLICKS</span><span>CREATED</span><span /></div>
-            {visibleLinks.length ? visibleLinks.map((link) => <article className="link-row" key={link.slug}><span className={`link-icon ${link.tint}`}>{link.icon}</span><div className="link-info"><div className="link-short">snippy.link/{link.slug}<a href="#links" aria-label={`Open ${link.slug}`}><Icon name="arrow" size={12} /></a></div><div className="link-target">{link.target}</div></div><div className="link-clicks"><b>{link.clicks}</b><span>clicks</span></div><div className="link-time">{link.time}</div><div className="row-actions"><button onClick={() => copyLink(link.slug)} aria-label={`Copy snippy.link/${link.slug}`}><Icon name="copy" size={16} /></button><button aria-label={`More options for ${link.slug}`}><span>···</span></button></div></article>) : <div className="empty-state">No little links found. Try another search.</div>}
-          </div>
-          <a className="view-all" href="#links">A little more about your links <span>↗</span></a>
-        </section>
-
-        <footer className="footer" id="about"><span>Made with care, for the things you share. <b>✳</b></span><span>SNIPPY STUDIO &nbsp;·&nbsp; 2026</span></footer>
+        </div>
+        <div className="compose-note"><span className="note-seal">S</span><span>GOOD THINGS<br />DON’T NEED<br />LONG ADDRESSES.</span></div>
       </section>
+
+      <section className="links-section" id="links">
+        <div className="links-heading"><div><div className="eyebrow muted">RECENTLY SENT&nbsp; · &nbsp;{links.length.toString().padStart(2, "0")} PIECES</div><h2>Your outbox<span className="heading-period">.</span></h2></div><label className="search-box"><Icon name="search" size={16} /><input type="search" placeholder="Find a dispatch" aria-label="Search links" value={query} onChange={(e) => setQuery(e.target.value)} /></label></div>
+        <div className="links-table">
+          {visibleLinks.length ? visibleLinks.map((link, index) => <article className="link-row" key={link.slug}><span className={`link-icon ${link.tint}`}>{link.icon}</span><span className="row-number">{String(index + 1).padStart(2, "0")}</span><div className="link-info"><div className="link-short">snippy.link/{link.slug}<a href="#links" aria-label={`Open ${link.slug}`}><Icon name="arrow" size={12} /></a></div><div className="link-target">{link.target}</div></div><div className="link-clicks"><b>{link.clicks}</b><span>ARRIVALS</span></div><div className="link-time">{link.time}</div><div className="row-actions"><button onClick={() => copyLink(link.slug)} aria-label={`Copy snippy.link/${link.slug}`}><Icon name="copy" size={16} /></button><button aria-label={`More options for ${link.slug}`}><span>···</span></button></div></article>) : <div className="empty-state">Nothing in this pigeonhole. Try another search.</div>}
+        </div>
+      </section>
+
+      <footer className="footer" id="about"><span>SNIPPY POSTAL SERVICE <b>✳</b> SMALL LINKS, BIG JOURNEYS</span><span>TAKE THE SCENIC ROUTE&nbsp; ↗</span></footer>
     </main>
   );
 }

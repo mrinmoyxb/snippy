@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { eq, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { urls } from "../db/schema.js";
+import { urls } from "../db/schema.user.js";
 import type { RequestURL, ShortCodeParams } from "../plugins/plugins.validation.js";
 import { generateCode } from "../utils/utils.url.js";
 

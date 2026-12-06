@@ -1,13 +1,16 @@
 import { integer, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { users } from "./schema.user.js";
 
 export const urls = pgTable("urls", {
     id: serial("id").primaryKey(),
-    code: varchar("code", { length: 12 }).notNull().unique(),
+    userId: integer("user_id").notNull().references(()=>users.id, {onDelete: "cascade"}),
+    code: varchar("code", { length: 7 }).notNull().unique(),
     originalURL: text("original_url").notNull(),
     description: varchar("description", { length: 250 }),
     clicks: integer("clicks").notNull().default(0),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+    createdAt: timestamp("created_at", { withTimezone: true}).notNull().defaultNow()
 });
 
-export type URLRow = typeof urls.$inferSelect;
-export type NewURLRow = typeof urls.$inferInsert;
+
+
+

@@ -4,10 +4,9 @@ import { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import { pool } from "./db/index.js";
 import { urlRoutes } from "./routes/routes.url.js";
 
-const app = fastify({ logger: true }).withTypeProvider<TypeBoxTypeProvider>();
-
-app.get("/health", async () => ({ status: "ok" }));
-app.register(urlRoutes);
+const app = fastify({ 
+    logger: true 
+}).withTypeProvider<TypeBoxTypeProvider>();
 
 const PORT = Number.parseInt(process.env.PORT ?? "9001", 10);
 
@@ -26,12 +25,20 @@ const startServer = async () => {
 }
 
 const shutdown = async () => {
-    await app.close();
-    await pool.end();
-    process.exit(0);
+    try{
+        await app.close();
+        await pool.end();
+        process.exit(0);
+    }catch(error){
+        app.log.error(error);
+        process.exit(1);
+    }
 }
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+
+app.get("/health", async () => ({ status: "ok" }));
+app.register(urlRoutes);
 
 startServer();
