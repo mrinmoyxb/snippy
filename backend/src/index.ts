@@ -6,7 +6,7 @@ import { urlRoutes } from "./routes/routes.url.js";
 import { registerErrorHandler } from "./middlewares/middlewares.ErrorHandler.js";
 
 const app = fastify({ 
-    logger: true 
+    logger: false
 }).withTypeProvider<TypeBoxTypeProvider>();
 
 const PORT = Number.parseInt(process.env.PORT ?? "9001", 10);
@@ -43,8 +43,8 @@ process.on("SIGTERM", shutdown);
 registerErrorHandler(app);
 
 
-app.get("/health", async () => ({ status: "ok" }));
-app.register(urlRoutes);
+app.get("/snippy/health", async () => ({ status: "ok" }));
+app.register(urlRoutes, {prefix: "/snippy"})
 
 
 startServer();

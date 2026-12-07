@@ -4,16 +4,14 @@ import { urls } from "../db/schema.url.js";
 import { AppError } from "../errors/errors.AppError.js";
 
 export async function findShortURLByOriginalURL(originalURL: string, userId: number) {
-    const url = await db.select({ shortURL: urls.code }).from(urls).where(
+    const [url] = await db.select({ shortURL: urls.code }).from(urls).where(
         and(
             eq(urls.originalURL, originalURL),
             eq(urls.userId, userId)
         )
     ).limit(1);
-    if (!url) {
-        throw new AppError("url not found", 404);
-    }
-    return url;
+
+    return url ?? null;
 }
 
 export async function findOriginalURLByShortURL(shortURL: string, userId: number) {
@@ -23,33 +21,54 @@ export async function findOriginalURLByShortURL(shortURL: string, userId: number
             eq(urls.userId, userId)
         )
     ).limit(1);
-    if (!url) {
-        throw new AppError("url not found", 404);
-    }
-    return url;
+
+    return url ?? null;
 }
 
-export async function redirectShortURL(shortURL: string){
+export async function redirectShortURL(shortURL: string) {
     const [url] = await db
         .update(urls)
-        .set({clicks: sql`${urls.clicks}+1`})
+        .set({ clicks: sql`${urls.clicks}+1` })
         .where(eq(urls.code, shortURL))
-        .returning({originalURL: urls.originalURL});
+        .returning({ originalURL: urls.originalURL });
     if (!url) {
         throw new AppError("url not found", 404);
     }
-    return url;
+
+    return url ?? null;
 }
 
 export async function createNewShortURL(originalURL: string, shortURL: string, description: string | undefined, userId: number) {
-    const [url] = await db.insert(urls).values({
-        userId: userId,
-        code: shortURL,
-        originalURL: originalURL,
-        description: description
-    }).returning({shortURL: urls.code});
-    if (!url) {
-        throw new AppError("failed to insert row", 400);
+    console.log("r1")
+    const [inserted] = await db.insert(urls)
+        .values({
+            userId,
+            originalURL,
+            code: shortURL,
+            description
+        })
+        .onConflictDoNothing({
+            target: [urls.userId, urls.originalURL]
+        })
+        .returning({ shortURL: urls.code });
+
+    if (inserted) {
+        console.log("inserted");
+        return inserted;
     }
-    return url;
+
+    const [existing] = await db.select({ shortURL: urls.code }).from(urls)
+        .where(
+            and(
+                eq(urls.userId, userId),
+                eq(urls.originalURL, originalURL)
+            )
+        )
+        .limit(1);
+
+    if (!existing) {
+        throw new AppError("failed to create short URL", 500);
+    }
+
+    return existing;
 }

@@ -11,3 +11,12 @@ export function generateCode(length: number = 7): string {
 
     return code;
 }
+
+export function validURL(url: string): boolean {
+    try{
+        const isVerified = new URL(url);
+        return (isVerified.protocol === "http:" || isVerified.protocol === "https:");
+    }catch(error){
+        return false;
+    }
+}

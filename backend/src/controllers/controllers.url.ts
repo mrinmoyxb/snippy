@@ -11,7 +11,7 @@ export async function controllerGenerateShortURL(req: FastifyRequest<{ Body: Req
     }
 
     const url = await serviceCreateShortURL(originalURL, description, userId);
-    return res.code(201).send({ success: true, url: `http://localhost:9001/snippy/${url}` });
+    return res.code(201).send({ success: true, url: `http://localhost:9001/snippy/${url.shortURL}` });
 }
 
 export async function controllerRedirectURL(req: FastifyRequest<{ Params: ShortCodeParams }>, res: FastifyReply) {

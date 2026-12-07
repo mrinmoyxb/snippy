@@ -3,11 +3,13 @@ import { generateCode } from "../utils/utils.url.js";
 
 export async function serviceCreateShortURL(originalURL: string, description: string | undefined, userId: number) {
     const existingShortURL = await findShortURLByOriginalURL(originalURL, userId);
-    if (existingShortURL) {
+    if (existingShortURL!=null) {
         return existingShortURL;
     }
 
     const shortURL = generateCode();
+    console.log("hello 3");
+    console.log("shortURL: ", shortURL);
     return createNewShortURL(originalURL, shortURL, description, userId);
 }
 
