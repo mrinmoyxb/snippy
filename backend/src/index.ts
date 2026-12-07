@@ -3,6 +3,7 @@ import fastify from "fastify";
 import { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import { pool } from "./db/index.js";
 import { urlRoutes } from "./routes/routes.url.js";
+import { registerErrorHandler } from "./middlewares/middlewares.ErrorHandler.js";
 
 const app = fastify({ 
     logger: true 
@@ -38,7 +39,12 @@ const shutdown = async () => {
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 
+
+registerErrorHandler(app);
+
+
 app.get("/health", async () => ({ status: "ok" }));
 app.register(urlRoutes);
+
 
 startServer();

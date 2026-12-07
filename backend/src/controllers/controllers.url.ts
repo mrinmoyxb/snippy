@@ -1,77 +1,25 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { eq, sql } from "drizzle-orm";
-import { db } from "../db/index.js";
-import { urls } from "../db/schema.user.js";
 import type { RequestURL, ShortCodeParams } from "../plugins/plugins.validation.js";
-import { generateCode } from "../utils/utils.url.js";
+import { AppError } from "../errors/errors.AppError.js";
+import { serviceCreateShortURL, serviceRedirectURL } from "../services/services.url.js";
 
-const MAX_CODE_ATTEMPTS = 5;
-const UNIQUE_VIOLATION = "23505";
-
-function isUniqueViolation(error: unknown): boolean {
-    return (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        (error as { code?: unknown }).code === UNIQUE_VIOLATION
-    );
-}
-
-export async function controllerGenerateShortURL(
-    req: FastifyRequest<{ Body: RequestURL }>,
-    res: FastifyReply
-) {
+export async function controllerGenerateShortURL(req: FastifyRequest<{ Body: RequestURL }>, res: FastifyReply) {
+    const userId = 1;
     const { originalURL, description } = req.body;
-
-    for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
-        const code = generateCode();
-
-        try {
-            const [created] = await db
-                .insert(urls)
-                .values({ code, originalURL, description })
-                .returning();
-
-            return res.code(201).send({
-                code: created.code,
-                shortURL: `${req.protocol}://${req.host}/${created.code}`,
-                originalURL: created.originalURL,
-                description: created.description
-            });
-        } catch (error) {
-            // A generated code can collide with an existing one; retry with a new code.
-            if (isUniqueViolation(error) && attempt < MAX_CODE_ATTEMPTS - 1) {
-                continue;
-            }
-
-            req.log.error({ err: error }, "failed to create short URL");
-            return res.code(500).send({ error: "Failed to create short URL" });
-        }
+    if (originalURL === "" || originalURL.length > 2000) {
+        throw new AppError("provide a valid url", 404);
     }
 
-    return res.code(500).send({ error: "Failed to generate a unique short code" });
+    const url = await serviceCreateShortURL(originalURL, description, userId);
+    return res.code(201).send({ success: true, url: `http://localhost:9001/snippy/${url}` });
 }
 
-export async function controllerRedirectOriginalURL(
-    req: FastifyRequest<{ Params: ShortCodeParams }>,
-    res: FastifyReply
-) {
+export async function controllerRedirectURL(req: FastifyRequest<{ Params: ShortCodeParams }>, res: FastifyReply) {
     const { code } = req.params;
-
-    try {
-        const [row] = await db
-            .update(urls)
-            .set({ clicks: sql`${urls.clicks} + 1` })
-            .where(eq(urls.code, code))
-            .returning({ originalURL: urls.originalURL });
-
-        if (!row) {
-            return res.code(404).send({ error: "Short URL not found" });
-        }
-
-        return res.redirect(row.originalURL, 302);
-    } catch (error) {
-        req.log.error({ err: error }, "failed to redirect short URL");
-        return res.code(500).send({ error: "Failed to redirect" });
+    if (!code) {
+        throw new AppError("provide a valid url", 404);
     }
+
+    const url = await serviceRedirectURL(code);
+    return res.redirect(url.originalURL, 302);
 }

@@ -10,8 +10,6 @@ export const RequestURLSchema = Type.Object({
     description: Type.Optional(Type.String({ maxLength: 250 }))
 });
 
-export type RequestURL = Static<typeof RequestURLSchema>;
-
 export const ShortCodeParamsSchema = Type.Object({
     code: Type.String({
         minLength: 1,
@@ -20,4 +18,5 @@ export const ShortCodeParamsSchema = Type.Object({
     })
 });
 
+export type RequestURL = Static<typeof RequestURLSchema>;
 export type ShortCodeParams = Static<typeof ShortCodeParamsSchema>;
