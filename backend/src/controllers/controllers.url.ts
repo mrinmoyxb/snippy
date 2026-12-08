@@ -20,6 +20,6 @@ export async function controllerRedirectURL(req: FastifyRequest<{ Params: ShortC
         throw new AppError("provide a valid url", 404);
     }
 
-    const url = await serviceRedirectURL(code);
-    return res.redirect(url.originalURL, 302);
+    const originalUrl = await serviceRedirectURL(code);
+    return res.redirect(originalUrl, 302);
 }

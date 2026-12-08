@@ -43,8 +43,8 @@ export async function getCachedURLAndIncrementClicks(shortURL: string){
     `
     const result = await redis.eval(REDIRECT_SCRIPT, {
         keys: [
-            `url:{${shortURL}}`,
-            `clicks:{${shortURL}}`
+            `url:${shortURL}`,
+            `clicks:${shortURL}`
         ],
         arguments: []
     });
@@ -55,23 +55,21 @@ export async function setCachedURLAndIncrementClicks(shortURL: string, originalU
     const REDIRECT_SCRIPT = `
         redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
         redis.call("INCR", KEYS[2])
-        return ARGV[1]
     `
     const result = await redis.eval(REDIRECT_SCRIPT, {
         keys: [
-            `url:{${shortURL}}`,
-            `clicks:{${shortURL}}`
+            `url:${shortURL}`,
+            `clicks:${shortURL}`
         ],
         arguments: [
             originalURL,
             "3600"
         ]
-    })
-
-    return result as string;                
+    });
+    return result;     
 }
 
-export async function redirect(shortURL: string){
+export async function redirectShortURL(shortURL: string){
     let originalURL = await getCachedURLAndIncrementClicks(shortURL);
 
     if(!originalURL){
