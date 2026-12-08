@@ -1,7 +1,8 @@
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "../db/index.js";
+import { db } from "../connections/connection.postgres.js";
 import { urls } from "../db/schema.url.js";
 import { AppError } from "../errors/errors.AppError.js";
+import redis from "../connections/connection.redis.js";
 
 export async function findShortURLByOriginalURL(originalURL: string, userId: number) {
     const [url] = await db.select({ shortURL: urls.code }).from(urls).where(
@@ -15,13 +16,20 @@ export async function findShortURLByOriginalURL(originalURL: string, userId: num
 }
 
 export async function findOriginalURLByShortURL(shortURL: string, userId: number) {
+    const cachedURL = await redis.get(`url:${userId}:${shortURL}`);
+    if(cachedURL){
+        return cachedURL;
+    }
     const [url] = await db.select({ originalURL: urls.originalURL }).from(urls).where(
         and(
             eq(urls.code, shortURL),
             eq(urls.userId, userId)
         )
     ).limit(1);
-
+    if(url){
+        await redis.set(`url:${userId}:${shortURL}`, url.originalURL, {EX: 3600});
+    }
+    
     return url ?? null;
 }
 
@@ -39,7 +47,6 @@ export async function redirectShortURL(shortURL: string) {
 }
 
 export async function createNewShortURL(originalURL: string, shortURL: string, description: string | undefined, userId: number) {
-    console.log("r1")
     const [inserted] = await db.insert(urls)
         .values({
             userId,
@@ -53,7 +60,6 @@ export async function createNewShortURL(originalURL: string, shortURL: string, d
         .returning({ shortURL: urls.code });
 
     if (inserted) {
-        console.log("inserted");
         return inserted;
     }
 
