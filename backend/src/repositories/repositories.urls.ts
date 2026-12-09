@@ -35,22 +35,30 @@ export async function getCachedURLAndIncrementClicks(shortURL: string){
     return result[0] as string | null;
 }
 
-export async function setCachedURLAndIncrementClicks(shortURL: string, originalURL: string){
-    const REDIRECT_SCRIPT = `
+export async function setCachedURLAndIncrementClicks(shortURL: string, originalURL: string, currentDBClicks: number){
+    const SCRIPT = `
         redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
-        redis.call("INCR", KEYS[2])
-    `
-    const result = await redis.eval(REDIRECT_SCRIPT, {
+        redis.call("SET", KEYS[2], ARGV[3], "NX")
+        local clickCount = redis.call("INCR", KEYS[2])
+        local streamEntryId = redis.call("XADD", KEYS[3], "*",
+                                        "shortCode", ARGV[4],
+                                        "eventType", "click"
+                                        )
+        return { tostring(clickCount), streamEntryId }
+    `;
+    return redis.eval(SCRIPT, {
         keys: [
             `url:${shortURL}`,
-            `clicks:${shortURL}`
+            `clicks:${shortURL}`,
+            "click_events"
         ],
         arguments: [
             originalURL,
-            "3600"
+            "3600",
+            String(currentDBClicks),
+            shortURL
         ]
-    });
-    return result;     
+    });    
 }
 
 //! POSTGRES CALL 
@@ -84,13 +92,11 @@ export async function findOriginalURLByShortURL(shortURL: string, userId: number
     return url ?? null;
 }
 
-
-
 export async function redirectShortURL(shortURL: string){
     let originalURL = await getCachedURLAndIncrementClicks(shortURL);
 
     if(!originalURL){
-        const [url] = await db.select({originalURL: urls.originalURL})
+        const [url] = await db.select({originalURL: urls.originalURL, clicks: urls.clicks})
             .from(urls)
             .where(eq(urls.code, shortURL))
             .limit(1)
@@ -99,7 +105,7 @@ export async function redirectShortURL(shortURL: string){
         }
 
         originalURL = url.originalURL;
-        await setCachedURLAndIncrementClicks(shortURL, originalURL);
+        await setCachedURLAndIncrementClicks(shortURL, originalURL, url.clicks);
     }
 
     return originalURL;
