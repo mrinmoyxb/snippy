@@ -5,7 +5,7 @@ import { AppError } from "../errors/errors.AppError.js";
 const STREAM_NAME = "click_events";
 const GROUP_NAME = "analytics_workers";
 const WORKER_NAME = `worker-${process.pid}`;
-const MIN_IDLE_TIME = 60_000;
+const MIN_IDLE_TIME = 10_000;
 const BATCH_SIZE = 10;
 let claimCursor = "0-0";
 
@@ -35,6 +35,9 @@ async function handleEvent(streamEntryId: string, message: Record<string, string
         }
 
         const result = await processEvents(STREAM_NAME, streamEntryId, shortCode);
+
+        await new Promise(resolve => setTimeout(resolve, 30_000));
+
         await redis.xAck(STREAM_NAME, GROUP_NAME, streamEntryId);
 
         console.log("event acknowledged: ", {

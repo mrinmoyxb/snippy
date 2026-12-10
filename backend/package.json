@@ -13,7 +13,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:drop": "drizzle-kit drop"
+    "db:drop": "drizzle-kit drop",
+    "dev:worker": "tsx watch src/workers/workers.clickAnalytics.ts"
   },
   "keywords": [],
   "author": "",

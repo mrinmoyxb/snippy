@@ -36,6 +36,13 @@
       "when": 1796809158880,
       "tag": "0004_small_snowbird",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796897259834,
+      "tag": "0005_spotty_hellion",
+      "breakpoints": true
     }
   ]
 }
