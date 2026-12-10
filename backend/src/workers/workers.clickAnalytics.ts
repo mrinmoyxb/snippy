@@ -1,19 +1,21 @@
 import redis, { connectRedis } from "../connections/connection.redis.js";
+import { processEvents } from "../repositories/repositories.workers.js";
+import { AppError } from "../errors/errors.AppError.js";
 
 const STREAM_NAME = "click_events";
 const GROUP_NAME = "analytics_workers";
-const CONSUMER_NAME = `worker-${process.pid}`;
+const WORKER_NAME = `worker-${process.pid}`;
 const MIN_IDLE_TIME = 60_000;
 const BATCH_SIZE = 10;
-
 let claimCursor = "0-0";
 
-async function createConsumerGroup(){
-    try{
-        await redis.xGroupCreate(STREAM_NAME, GROUP_NAME, "0", { MKSTREAM: true});
+//! 1. Cosnuemr Group
+async function createConsumerGroup() {
+    try {
+        await redis.xGroupCreate(STREAM_NAME, GROUP_NAME, "0", { MKSTREAM: true });
         console.log("consumer group created");
-    }catch(error){
-        if(error instanceof Error && error.message.includes("BUSYGROUP")){
+    } catch (error) {
+        if (error instanceof Error && error.message.includes("BUSYGROUP")) {
             console.log("consumer gorup already exists");
             return;
         }
@@ -21,39 +23,65 @@ async function createConsumerGroup(){
     }
 }
 
-async function consumerEvents(){
-    console.log(`${CONSUMER_NAME} started`);
-    while(true){
-        const response = await redis.xReadGroup(
-            GROUP_NAME,
-            CONSUMER_NAME,
-            [{ key: STREAM_NAME, id: ">"}],
-            {
-                COUNT: 10,
-                BLOCK: 5000
-            }
-        );
-        if(!response){
-            continue;
+//! 3. Handles events: calls psql to handle update
+async function handleEvent(streamEntryId: string, message: Record<string, string>) {
+    try {
+        const shortCode = message.shortCode;
+        if (!shortCode) {
+            throw new AppError(`missing shortCode in event ${streamEntryId}`, 404);
         }
-        for(const stream of response){
-            for(const message of stream.messages){
-                console.log("Received event: ", {
-                    id: message.id,
-                    data: message.message
-                })
-            }
+        if (message.eventType !== "click"){
+            throw new AppError(`unsupported event type: ${message.eventType}`, 400);
         }
+
+        const result = await processEvents(STREAM_NAME, streamEntryId, shortCode);
+        await redis.xAck(STREAM_NAME, GROUP_NAME, streamEntryId);
+
+        console.log("event acknowledged: ", {
+            id: streamEntryId,
+            result
+        });
+
+    } catch (error) {
+        console.log("event processing failed: ", {
+            id: streamEntryId,
+            error
+        })
     }
 }
 
-async function recoverPendingEvents(){
+//! 2. Consumer/Worker to handle events
+async function consumerEvents() {
+    console.log(`${WORKER_NAME} started`);
+
+    const response = await redis.xReadGroup(
+        GROUP_NAME,
+        WORKER_NAME,
+        [{ key: STREAM_NAME, id: ">" }],
+        {
+            COUNT: 10,
+            BLOCK: 5000
+        }
+    );
+    if (!response) {
+        return;
+    }
+    for (const stream of response) {
+        for (const message of stream.messages) {
+            await handleEvent(message.id, message.message)
+        }
+    }
+
+}
+
+//! 4. Recover pending events if a given worker failed
+async function recoverPendingEvents() {
     const result = await redis.xAutoClaim(
         STREAM_NAME,
         GROUP_NAME,
-        CONSUMER_NAME,
+        WORKER_NAME,
         MIN_IDLE_TIME,
-        claimCursor, 
+        claimCursor,
         {
             COUNT: BATCH_SIZE
         }
@@ -61,22 +89,29 @@ async function recoverPendingEvents(){
 
     claimCursor = result.nextId;
 
-    for(const message of result.messages){
-        console.log("Recovered event: ", {
-            id: message?.id,
-            data: message?.message
-        });
-        await processMess
+    for (const message of result.messages) {
+        if(!message){
+            continue;
+        }
+        console.log("Recovered event: ", message.id);
+        await handleEvent(
+            message.id,
+            message.message
+        )
     }
 }
 
-async function startWorker(){
+async function startWorker() {
     await connectRedis();
     await createConsumerGroup();
-    await consumerEvents();
+    console.log("worker is running");
+    while (true) {
+        await recoverPendingEvents();
+        await consumerEvents();
+    }
 }
 
-startWorker().catch((error)=>{
+startWorker().catch((error) => {
     console.log("worker failed: ", error);
     process.exit(1);
 })
