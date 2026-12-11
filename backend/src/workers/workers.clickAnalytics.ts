@@ -1,6 +1,7 @@
-import redis, { connectRedis } from "../connections/connection.redis.js";
+import { connectRedis } from "../connections/connection.redis.js";
 import { processEvents } from "../repositories/repositories.workers.js";
 import { AppError } from "../errors/errors.AppError.js";
+import { redisClient as redis } from "../connections/connection.redis.js";
 
 const STREAM_NAME = "click_events";
 const GROUP_NAME = "analytics_workers";

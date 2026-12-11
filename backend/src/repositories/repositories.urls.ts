@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../connections/connection.postgres.js";
 import { urls } from "../db/schema.url.js";
 import { AppError } from "../errors/errors.AppError.js";
-import redis from "../connections/connection.redis.js";
+import { redisClient as redis } from "../connections/connection.redis.js";
 
 //! REDIS GET AND SET
 export async function getCachedURLAndIncrementClicks(shortURL: string){

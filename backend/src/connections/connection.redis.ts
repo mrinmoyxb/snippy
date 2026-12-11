@@ -1,18 +1,27 @@
-import { createClient } from "redis";
+import { createClient, type RedisClientType } from "redis";
 
-const redis = createClient({
+const redisClient = createClient({
     url: process.env.REDIS_URL || "redis://localhost:6379"
 });
-
-redis.on("error", (err)=>{
+redisClient.on("error", (err)=>{
     console.log("redis error: ", err);
 });
 
+const redisSubscriber: RedisClientType = redisClient.duplicate();
+redisSubscriber.on("error", (err)=>{
+    console.log("redis subscriber error: ", err);
+})
+
 export async function connectRedis(){
-    if(!redis.isOpen){
-        await redis.connect();
-        console.log("redis connected");
+    if(!redisClient.isOpen){
+        await redisClient.connect();
     }
+
+    if(!redisSubscriber.isOpen){
+        await redisSubscriber.connect();
+    }
+
+    console.log("redis connected");
 }
 
-export default redis;
+export { redisClient, redisSubscriber };
